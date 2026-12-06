@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darkness</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#050307}
+  canvas{display:block;width:100%;height:100%}
+  #menu{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font:600 15px Georgia,serif}
+  #btn,#sub a{background:#0b0710;color:#d8cfe0;border:1px solid #7d1226;cursor:pointer;transition:.3s}
+  #btn{width:58px;height:58px;border-radius:50%;font:26px Georgia,serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0;box-shadow:0 0 10px #7d1226;animation:pulse 2.5s infinite}
+  #btn span{max-width:0;overflow:hidden;font-size:15px;transition:.3s}
+  #btn:hover,#btn:focus-visible,.open #btn{width:190px;border-radius:30px;border-color:#ff2d46;box-shadow:0 0 24px #ff2d46;animation:none}
+  #btn:hover span,#btn:focus-visible span,.open #btn span{max-width:130px;margin-left:10px}
+  #sub{display:flex;flex-direction:column;gap:8px;visibility:hidden;opacity:0;transform:translateY(12px);transition:.3s}
+  .open #sub{visibility:visible;opacity:1;transform:none}
+  #sub a{width:190px;box-sizing:border-box;padding:11px 18px;border-radius:30px;text-decoration:none}
+  #sub a:hover,#sub a:focus-visible{background:#7d1226;color:#fff;transform:translateX(-6px)}
+  @keyframes pulse{50%{box-shadow:0 0 22px #ff2d46}}
+  @media (prefers-reduced-motion:reduce){#btn{animation:none}}
+  /* botao centralizado e maior */
+  #menu{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;font-size:18px}
+  #btn{width:96px;height:96px;font-size:46px;border-width:2px;flex:none}
+  #btn span{font-size:22px}
+  #btn:hover,#btn:focus-visible,.open #btn{width:min(320px,92vw);border-radius:60px}
+  #btn:hover span,#btn:focus-visible span,.open #btn span{max-width:200px;margin-left:16px}
+  #sub{position:absolute;top:calc(100% + 16px);left:50%;translate:-50% 0;display:grid;grid-template-columns:repeat(2,min(220px,44vw));gap:12px}
+  #sub a{width:100%;padding:15px 18px;text-align:center}
+  #sub a:hover,#sub a:focus-visible{transform:scale(1.05)}
+  #sub{grid-template-columns:min(320px,92vw)}
+  #sub{grid-template-columns:repeat(3,80px);gap:18px}
+  #sub a{width:80px;height:80px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1}
+  #sub a:hover,#sub a:focus-visible{box-shadow:0 0 20px #ff2d46;transform:scale(1.15)}
+  #btn:hover,#btn:focus-visible,.open #btn{width:96px;border-radius:50%;transform:scale(1.2)}
+  #sub{top:calc(100% + 28px)}
+  /* redes em triangulo ao redor da lua */
+  #btn{position:relative;z-index:2}
+  #sub,.open #sub{display:block;top:50%;left:50%;width:0;height:0;translate:none;transform:none}
+  #sub a{position:absolute;left:-40px;top:-40px;translate:0 0;transition:.4s}
+  .open #sub a:nth-child(1){translate:0 -145px}
+  .open #sub a:nth-child(2){translate:126px 73px}
+  .open #sub a:nth-child(3){translate:-126px 73px}
+  /* redes girando em torno da lua: troque 12s para mudar a velocidade */
+  .open #sub{animation:giro 1.2s cubic-bezier(.2,.7,.3,1),giro 12s linear 1.2s infinite}
+  .open #sub a{animation:contragiro 1.2s cubic-bezier(.2,.7,.3,1),contragiro 12s linear 1.2s infinite}
+  .open #sub:hover,.open #sub:focus-within,.open #sub:hover a,.open #sub:focus-within a{animation-play-state:paused}
+  @keyframes giro{from{rotate:0deg}to{rotate:360deg}}
+  @keyframes contragiro{from{rotate:0deg}to{rotate:-360deg}}
+  @media (prefers-reduced-motion:reduce){.open #sub,.open #sub a{animation:none}}
+  /* botao estrela do criador */
+  #criador{position:fixed;right:22px;bottom:22px;z-index:3;width:34px;height:34px;font-family:Georgia,serif}
+  #estrela{position:relative;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;background:#0b0710;color:#d8cfe0;border:1px solid #7d1226;cursor:pointer;font-size:18px;line-height:1;box-shadow:0 0 6px #7d1226;animation:pulse 2.5s infinite;transition:.3s}
+  #estrela:hover,#estrela:focus-visible,#criador.open #estrela{border-color:#ff2d46;box-shadow:0 0 16px #ff2d46;animation:none;transform:scale(1.2)}
+  #orbita{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:.3s;pointer-events:none}
+  #orbita i{position:absolute;left:-5px;top:-6px;width:10px;height:12px;font:10px/12px Georgia,serif;text-align:center;color:#ff2d46;translate:var(--x) var(--y)}
+  #criador.open #orbita{opacity:1;animation:giro 4s linear infinite}
+  #nick{position:absolute;right:0;bottom:60px;white-space:nowrap;padding:6px 12px;border-radius:20px;background:#0b0710;border:1px solid #7d1226;color:#d8cfe0;font-size:12px;text-decoration:none;visibility:hidden;opacity:0;transform:translateY(12px);transition:.3s}
+  #criador.open #nick{visibility:visible;opacity:1;transform:none}
+  #nick:hover,#nick:focus-visible{border-color:#ff2d46;background:#7d1226;color:#fff}
+  @media (prefers-reduced-motion:reduce){#estrela,#criador.open #orbita{animation:none}}
+  /* estrela miniatura */
+  #criador{right:14px;bottom:14px;width:18px;height:18px}
+  #estrela{width:18px;height:18px;font-size:10px}
+  #orbita i{left:-3px;top:-4px;width:6px;height:8px;font-size:6px;line-height:8px}
+  #orbita i:nth-child(1){translate:0 -14px}
+  #orbita i:nth-child(2){translate:12px 7px}
+  #orbita i:nth-child(3){translate:-12px 7px}
+  #nick{bottom:34px;padding:3px 8px;font-size:10px}
+  #fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var c=document.getElementById('c'),x=c.getContext('2d'),W,H,bg,embers=[],fog=[],quedas=[],proxima=1000;
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function r(a,b){return a+Math.random()*(b-a)}
+  function scenery(){
+    bg=document.createElement('canvas');bg.width=W;bg.height=H;
+    var g=bg.getContext('2d'),s=g.createLinearGradient(0,0,0,H);
+    s.addColorStop(0,'#030205');s.addColorStop(.6,'#120817');s.addColorStop(1,'#25060d');
+    g.fillStyle=s;g.fillRect(0,0,W,H);
+    for(var i=0;i<W*H/6000;i++){g.fillStyle='rgba(220,210,255,'+r(.1,.6)+')';g.fillRect(r(0,W),r(0,H*.7),1,1)}
+    g.fillStyle='#020103';g.beginPath();g.moveTo(0,H);
+    for(var p=0;p<=W+40;p+=40)g.lineTo(p,H*.9+Math.sin(p*.008)*H*.025+r(-5,5));
+    g.lineTo(W,H);g.fill();
+    var v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+    v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.85)');
+    g.fillStyle=v;g.fillRect(0,0,W,H);
+  }
+  function ember(any){return{x:r(0,W),y:any?r(0,H):H+10,s:r(.6,2.4),v:r(.2,.9),p:r(0,7)}}
+  function init(){
+    W=c.width=innerWidth||1280;H=c.height=innerHeight||720;scenery();
+    embers=[];fog=[];
+    var n=Math.min(110,W/12);
+    for(var i=0;i<n;i++)embers.push(ember(true));
+    for(var j=0;j<9;j++)fog.push({x:r(0,W),y:r(H*.7,H),s:r(W*.15,W*.3),v:r(.1,.4)});
+  }
+  /* estrelas cadentes: intervalo aleatorio entre INTERVALO_MIN e INTERVALO_MAX (milissegundos) */
+  var INTERVALO_MIN=2000,INTERVALO_MAX=7000;
+  function cadentes(t){
+    if(t>=proxima){
+      var ang=r(.45,1.15),vel=r(6,11),lado=Math.random()<.5?1:-1;
+      quedas.push({x:r(0,W),y:r(-20,H*.45),dx:Math.cos(ang)*vel*lado,dy:Math.sin(ang)*vel,cauda:r(90,220),vida:0,max:r(55,100)});
+      proxima=t+r(INTERVALO_MIN,INTERVALO_MAX);
+    }
+    quedas=quedas.filter(function(q){
+      q.x+=q.dx;q.y+=q.dy;q.vida++;
+      var a=Math.max(0,Math.sin(Math.PI*q.vida/q.max)),v=Math.hypot(q.dx,q.dy),tx=q.x-q.dx/v*q.cauda,ty=q.y-q.dy/v*q.cauda;
+      var g=x.createLinearGradient(q.x,q.y,tx,ty);
+      g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(.3,'rgba(255,120,140,'+a*.6+')');g.addColorStop(1,'rgba(255,45,70,0)');
+      x.strokeStyle=g;x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(q.x,q.y);x.lineTo(tx,ty);x.stroke();
+      x.fillStyle='rgba(255,255,255,'+a+')';x.beginPath();x.arc(q.x,q.y,1.8,0,7);x.fill();
+      return q.vida<q.max;
+    });
+  }
+  function draw(t){
+    x.drawImage(bg,0,0);
+    fog.forEach(function(f){
+      f.x+=f.v;if(f.x-f.s>W)f.x=-f.s;
+      var g=x.createRadialGradient(f.x,f.y,0,f.x,f.y,f.s);
+      g.addColorStop(0,'rgba(130,95,150,.11)');g.addColorStop(1,'rgba(130,95,150,0)');
+      x.fillStyle=g;x.fillRect(f.x-f.s,f.y-f.s,f.s*2,f.s*2);
+    });
+    embers.forEach(function(e,i){
+      e.y-=e.v;e.x+=Math.sin(t/900+e.p)*.35;if(e.y<-10)embers[i]=ember(false);
+      x.fillStyle='rgba(255,45,70,'+(.35+.35*Math.sin(t/300+e.p))+')';
+      x.beginPath();x.arc(e.x,e.y,e.s,0,7);x.fill();
+    });
+    if(!calm){cadentes(t);requestAnimationFrame(draw)}
+  }
+  addEventListener('resize',function(){init();if(calm)draw(0)});
+  init();draw(0);
+})();
+</script>
+<div id="menu">
+  <nav id="sub"></nav>
+  <button id="btn" type="button" aria-expanded="false" aria-controls="sub" aria-label="Redes sociais">☾</button>
+</div>
+<script>
+/* ===== COLOQUE SEUS LINKS AQUI (apague as linhas que nao usar) ===== */
+var REDES=[
+  ['Xbox: The x LC','https://play.xbox.com/user/The%20x%20LC','🎮'],
+  ['X: @Hey_leozin','https://x.com/Hey_leozin','𝕏'],
+  ['xat Forum: L3OZ1N','https://forum.xat.com/profile/39713/','💬']
+];
+(function(){
+  var m=document.getElementById('menu'),b=document.getElementById('btn'),n=document.getElementById('sub');
+  REDES.forEach(function(d){
+    var a=document.createElement('a');a.textContent=d[2];a.setAttribute('aria-label',d[0]);a.dataset.url=d[1];a.setAttribute('role','link');a.tabIndex=0;n.appendChild(a);
+  });
+  function set(o){m.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
+  /* ===== MUSICA: toca quando o meteoro comeca a cair e para quando o menu fecha =====
+     Use UMA das opcoes (apenas com musica que voce tem direito de usar/publicar):
+     MUSICA_MP3  = link https direto de um arquivo .mp3
+     MUSICA_YT   = so o ID de um video do YouTube (o que vem depois de watch?v=)
+     MUSICA_VISIVEL = true mostra o player no canto (recomendado: se o video falhar, voce ve o aviso do YouTube)
+     MUSICA_INICIO = segundo em que a musica comeca (para pular direto para o trecho forte) */
+  var MUSICA_MP3='musica.mp3',MUSICA_YT='',MUSICA_INICIO=0,VOLUME=.8,MUSICA_VISIVEL=false,audio=null,quadroYT=null;
+  function tocar(){
+    pararMusica();
+    try{
+      if(MUSICA_MP3){
+        audio=new Audio(MUSICA_MP3);audio.volume=VOLUME;
+        audio.addEventListener('loadedmetadata',function(){if(MUSICA_INICIO)try{audio.currentTime=MUSICA_INICIO}catch(e){}});
+        audio.addEventListener('error',function(){aviso('Nao consegui abrir a musica. O navegador procurou em: '+audio.src+' (confira se o arquivo esta nesse endereco e o nome esta igual).')});
+        audio.play().catch(function(er){var n=er&&er.name;
+          if(n==='NotAllowedError')aviso('O navegador bloqueou o som automatico. Clique de novo no botao.');
+          else if(n==='NotSupportedError')aviso('Nao consegui abrir a musica. O navegador procurou em: '+(audio?audio.src:MUSICA_MP3)+' (confira se o arquivo esta nesse endereco, com o nome igual).');
+          else if(n!=='AbortError')aviso('A musica nao iniciou ('+(n||'erro')+').')});
+      }
+      else if(MUSICA_YT){
+        quadroYT=document.createElement('div');quadroYT.setAttribute('aria-hidden','true');
+        /* o YouTube exige player com no minimo 200x200; MUSICA_VISIVEL=false o deixa quase transparente atras do fundo */
+        quadroYT.style.cssText='position:fixed;left:12px;bottom:12px;width:200px;height:200px;z-index:4;'+(MUSICA_VISIVEL?'':'opacity:.01;pointer-events:none;z-index:-1');
+        var alvo=document.createElement('div');quadroYT.appendChild(alvo);document.body.appendChild(quadroYT);
+        carregarYT(function(){
+          if(!quadroYT)return;
+          var vars={autoplay:1,playsinline:1,rel:0,start:Math.floor(MUSICA_INICIO)};
+          if(/^https?:/.test(location.protocol))vars.origin=location.origin;
+          playerYT=new YT.Player(alvo,{width:200,height:200,videoId:MUSICA_YT,playerVars:vars,events:{
+            onReady:function(ev){ev.target.setVolume(Math.round(VOLUME*100));ev.target.playVideo();
+              setTimeout(function(){var st=playerYT&&playerYT.getPlayerState&&playerYT.getPlayerState();
+                if(playerYT&&(st===-1||st===5))aviso('O navegador bloqueou o som automatico. Clique de novo no botao.')},3000)},
+            onError:function(ev){aviso(ev.data===101||ev.data===150?'Este video nao permite ser tocado em outros sites (erro '+ev.data+'). Use outro video ou um .mp3.':'Erro do YouTube: '+ev.data)}
+          }});
+        });
+      }
+    }catch(e){}
+  }
+  var playerYT=null,apiYT=0,filaYT=[];
+  function carregarYT(cb){
+    if(window.YT&&YT.Player){cb();return}
+    filaYT.push(cb);if(apiYT)return;apiYT=1;
+    window.onYouTubeIframeAPIReady=function(){var f=filaYT;filaYT=[];f.forEach(function(c){c()})};
+    var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=function(){aviso('Nao foi possivel carregar o YouTube aqui.')};document.head.appendChild(sc);
+  }
+  /* aviso discreto de diagnostico (so aparece se a musica falhar). MUSICA_AVISOS=false desliga */
+  var MUSICA_AVISOS=true,avisoT=null;
+  function aviso(t){
+    if(!MUSICA_AVISOS)return;
+    var e=document.getElementById('avisoMusica');
+    if(!e){e=document.createElement('div');e.id='avisoMusica';e.style.cssText='position:fixed;left:12px;bottom:12px;z-index:6;max-width:320px;word-break:break-all;padding:8px 12px;border-radius:10px;background:#0b0710;border:1px solid #7d1226;color:#d8cfe0;font:12px Georgia,serif;pointer-events:none';document.body.appendChild(e)}
+    e.textContent='♪ '+t;e.style.display='block';clearTimeout(avisoT);avisoT=setTimeout(function(){e.style.display='none'},15000);
+  }
+  function pararMusica(){
+    if(audio){audio.pause();audio=null}
+    if(playerYT){try{playerYT.destroy()}catch(e){}playerYT=null}
+    if(quadroYT){quadroYT.remove();quadroYT=null}
+  }
+  var busy=false;
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(busy)return;
+    if(m.classList.contains('open')){set(false);pararMusica();return}
+    var rc=b.getBoundingClientRect();
+    busy=true;tocar();meteoro(rc.left+rc.width/2,rc.top+rc.height/2,function(){set(true)},function(){busy=false});
+  });
+  document.addEventListener('click',function(e){if(!busy&&!m.contains(e.target)){set(false);pararMusica()}});
+
+  /* ===== METEORO: cai sobre o botao, impacto com onda de choque, e entao abre as redes =====
+     Ajuste: VOO = tempo da queda; TREMOR = forca do tremor da tela (pixels) */
+  var VOO=800,TREMOR=16,fx=document.getElementById('fx'),f=fx.getContext('2d');
+  function meteoro(tx,ty,impacto,fim){
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){impacto();fim();return}
+    var dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+    fx.width=W*dpr;fx.height=H*dpr;f.setTransform(dpr,0,0,dpr,0,0);
+    function R(a,b){return a+Math.random()*(b-a)}
+    var sx=tx+Math.min(W,H)*.32,sy=-120,t0=performance.now(),bateu=false,tb=0,rastro=[],fagulhas=[],detritos=[],ondas=[];
+    var cores=['255,255,255','255,214,90','255,140,30','255,45,70','255,0,140'];
+    function quadro(now){
+      var t=Math.max(0,now-t0);f.clearRect(0,0,W,H);f.globalCompositeOperation='lighter';
+      if(!bateu){
+        var k=Math.max(0,Math.min(t/VOO,1)),e=Math.pow(k,2.1),x=sx+(tx-sx)*e,y=sy+(ty-sy)*e,r=12+16*e;
+        rastro.push({x:x,y:y,r:r});if(rastro.length>38)rastro.shift();
+        for(var i=1;i<rastro.length;i++){
+          var a=rastro[i-1],c=rastro[i],q=i/rastro.length;
+          f.lineCap='round';
+          f.strokeStyle='rgba(255,0,140,'+q*.35+')';f.lineWidth=c.r*2.4*q;f.beginPath();f.moveTo(a.x,a.y);f.lineTo(c.x,c.y);f.stroke();
+          f.strokeStyle='rgba(255,120,20,'+q*.7+')';f.lineWidth=c.r*1.5*q;f.beginPath();f.moveTo(a.x,a.y);f.lineTo(c.x,c.y);f.stroke();
+          f.strokeStyle='rgba(255,240,170,'+q+')';f.lineWidth=c.r*.7*q;f.beginPath();f.moveTo(a.x,a.y);f.lineTo(c.x,c.y);f.stroke();
+        }
+        for(var n=0;n<4;n++)fagulhas.push({x:x+R(-r,r)*.6,y:y+R(-r,r)*.6,vx:R(-2.2,2.2)+(sx-tx)*.004,vy:R(-3,.5),v:0,m:R(28,55),c:cores[Math.floor(R(1,5))],s:R(1,3)});
+        var h=f.createRadialGradient(x,y,0,x,y,r*3.2);
+        h.addColorStop(0,'rgba(255,255,255,1)');h.addColorStop(.18,'rgba(255,230,120,.95)');h.addColorStop(.4,'rgba(255,110,20,.7)');h.addColorStop(.7,'rgba(255,20,80,.28)');h.addColorStop(1,'rgba(255,0,140,0)');
+        f.fillStyle=h;f.beginPath();f.arc(x,y,r*3.2,0,7);f.fill();
+        if(k>=1){
+          bateu=true;tb=now;impacto();
+          for(var d=0;d<90;d++){var an=R(0,6.283),sp=R(2,13);detritos.push({x:tx,y:ty,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-R(0,3),v:0,m:R(35,80),c:cores[Math.floor(R(0,5))],s:R(1.5,4)})}
+          ondas=[{d:0,c:'255,255,255',w:7,g:.9},{d:70,c:'255,150,30',w:5,g:.8},{d:140,c:'255,30,90',w:4,g:.7},{d:220,c:'255,0,140',w:3,g:.55}];
+        }
+      }
+      var pt=now-tb;
+      if(bateu){
+        /* clarao */
+        if(pt<320){var fl=1-pt/320,g=f.createRadialGradient(tx,ty,0,tx,ty,Math.max(W,H)*.7*(.4+pt/320));
+          g.addColorStop(0,'rgba(255,255,255,'+fl+')');g.addColorStop(.25,'rgba(255,160,60,'+fl*.7+')');g.addColorStop(1,'rgba(255,0,80,0)');f.fillStyle=g;f.fillRect(0,0,W,H)}
+        /* ondas de choque */
+        ondas.forEach(function(o){var u=(pt-o.d)/900;if(u<=0||u>=1)return;var rr=Math.pow(u,.6)*Math.max(W,H)*.55,al=(1-u)*o.g;
+          f.strokeStyle='rgba('+o.c+','+al+')';f.lineWidth=o.w*(1-u)+1;f.beginPath();f.arc(tx,ty,rr,0,7);f.stroke();
+          f.strokeStyle='rgba('+o.c+','+al*.25+')';f.lineWidth=o.w*(1-u)*5+2;f.beginPath();f.arc(tx,ty,rr,0,7);f.stroke()});
+        /* tremor da tela */
+        var tr=pt<520?TREMOR*Math.pow(1-pt/520,2):0;
+        document.body.style.translate=tr?R(-tr,tr)+'px '+R(-tr,tr)+'px':'';
+      }
+      [fagulhas,detritos].forEach(function(l,li){
+        for(var i=l.length-1;i>=0;i--){
+          var p=l[i];p.v++;p.x+=p.vx;p.y+=p.vy;p.vy+=li?.28:.06;p.vx*=.985;
+          if(p.v>p.m){l.splice(i,1);continue}
+          var al=1-p.v/p.m;f.fillStyle='rgba('+p.c+','+al+')';f.beginPath();f.arc(p.x,p.y,p.s*(.5+al),0,7);f.fill();
+          f.fillStyle='rgba('+p.c+','+al*.18+')';f.beginPath();f.arc(p.x,p.y,p.s*4*al+2,0,7);f.fill();
+        }
+      });
+      f.globalCompositeOperation='source-over';
+      if(!bateu||pt<1200||detritos.length||fagulhas.length)requestAnimationFrame(quadro);
+      else{f.clearRect(0,0,W,H);document.body.style.translate='';fim()}
+    }
+    requestAnimationFrame(quadro);
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){set(false);pararMusica()}});
+})();
+</script>
+<div id="criador">
+  <a id="nick" data-url="https://forum.xat.com/profile/39713/" role="link" tabindex="0">L3OZ1N</a>
+  <span id="orbita" aria-hidden="true"><i style="--x:0px;--y:-27px">✦</i><i style="--x:23px;--y:14px">✦</i><i style="--x:-23px;--y:14px">✦</i></span>
+  <button id="estrela" type="button" aria-expanded="false" aria-label="L3OZ1N">★</button>
+</div>
+<script>
+(function(){
+  var w=document.getElementById('criador'),b=document.getElementById('estrela');
+  function set(o){w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
+  b.addEventListener('click',function(){set(!w.classList.contains('open'))});
+  document.addEventListener('click',function(e){if(!w.contains(e.target))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+})();
+</script>
+<script>
+/* links sem href: o endereco nao aparece ao passar o mouse; abre em nova aba ao clicar */
+(function(){
+  function abrir(e){
+    var el=e.target.closest&&e.target.closest('[data-url]');if(!el)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}
+    window.open(el.dataset.url,'_blank','noopener,noreferrer');
+  }
+  document.addEventListener('click',abrir);document.addEventListener('keydown',abrir);
+})();
+</script>
+</body>
+</html>
